@@ -1,4 +1,4 @@
-name: Functional Testing
+name: CI/CD Pipeline
 
 on:
 
@@ -43,3 +43,45 @@ jobs:
       - name: Run functional tests
 
         run: flutter test test/functional_test.dart
+
+  continuous-delivery:
+
+    needs: functional-test
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout code
+
+        uses: actions/checkout@v6
+
+      - name: Setup Flutter
+
+        uses: subosito/flutter-action@v2
+
+        with:
+
+          flutter-version: '3.38.5'
+
+          channel: stable
+
+      - name: Install dependencies
+
+        run: flutter pub get
+
+      - name: Build web application
+
+        run: flutter build web --release
+
+      - name: Upload build artifact
+
+        uses: actions/upload-artifact@v4
+
+        with:
+
+          name: Masar-Web-Build
+
+          path: build/web/
+
+          if-no-files-found: error
